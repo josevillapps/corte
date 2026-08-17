@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1016">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CORTE">
+<title>CORTE · Análisis de contenido</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1016; --panel:#171A22; --panel-2:#1E2230; --line:#2A3040;
+  --text:#E7E9EE; --muted:#8C93A3; --dim:#5C6374;
+  --cyan:#5BE1E6; --magenta:#FF3D8B; --amber:#FFB84D; --lime:#B8F04A;
+  --display:'Archivo',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink); color:var(--text); font-family:var(--body);
+  font-size:15px; line-height:1.5; overscroll-behavior-y:none;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:0}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--cyan)}
+
+/* ---------- barra superior ---------- */
+header{
+  position:sticky; top:0; z-index:40; background:rgba(14,16,22,.88);
+  backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 0;
+}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.mark{width:26px;height:26px;flex:0 0 26px}
+.brand h1{font-size:19px;letter-spacing:.14em}
+.brand .sub{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.18em;text-transform:uppercase;margin-left:auto}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);cursor:pointer;white-space:nowrap
+}
+nav button.on{color:var(--text);border-bottom-color:var(--magenta)}
+
+main{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- bloques ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px;font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+input[type=text],input[type=number],input[type=password],select,textarea{
+  width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;
+  padding:10px 11px;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(91,225,230,.13)}
+textarea{resize:vertical;min-height:78px;line-height:1.45}
+.field{margin-bottom:12px}
+.hint{font-size:12px;color:var(--dim);margin-top:5px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:11px 16px;cursor:pointer;font-weight:500;transition:.15s
+}
+.btn:hover{border-color:var(--dim)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--magenta);border-color:var(--magenta);color:#11040B;font-weight:600}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-block{width:100%}
+.btn-sm{padding:7px 11px;font-size:13px;border-radius:8px}
+.btn-ghost{background:none}
+
+/* ---------- zona de carga ---------- */
+.drop{
+  border:1px dashed var(--line);border-radius:var(--r);padding:26px 16px;text-align:center;
+  cursor:pointer;transition:.15s;background:linear-gradient(180deg,rgba(91,225,230,.03),transparent)
+}
+.drop:hover,.drop.hot{border-color:var(--cyan);background:rgba(91,225,230,.06)}
+.drop b{display:block;font-family:var(--display);font-size:16px;margin-bottom:4px}
+.drop span{font-size:13px;color:var(--dim)}
+
+/* ---------- SIGNATURE: tira de frames ---------- */
+.strip-wrap{margin-top:14px}
+.strip-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.strip-head b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.strip-head i{font-family:var(--mono);font-size:10px;color:var(--dim);font-style:normal}
+.strip{
+  display:flex;gap:3px;overflow-x:auto;padding:7px;background:#08090D;
+  border-radius:9px;border:1px solid var(--line);scrollbar-width:thin
+}
+.frame{position:relative;flex:0 0 auto}
+.frame img{height:74px;width:auto;display:block;border-radius:3px;background:#000}
+.frame span{
+  position:absolute;left:3px;bottom:3px;font-family:var(--mono);font-size:9px;
+  background:rgba(0,0,0,.72);padding:1px 4px;border-radius:3px;color:var(--cyan)
+}
+.frame.hook:after{content:'';position:absolute;inset:0;border:2px solid var(--magenta);border-radius:3px;pointer-events:none}
+.hook-tag{font-family:var(--mono);font-size:9px;color:var(--magenta);letter-spacing:.1em;margin-top:6px;text-transform:uppercase}
+
+/* ---------- resultados ---------- */
+.verdict{
+  display:flex;align-items:center;gap:18px;padding:18px;border-radius:var(--r);
+  background:linear-gradient(120deg,var(--panel-2),var(--panel));border:1px solid var(--line);margin-bottom:14px
+}
+.dial{position:relative;flex:0 0 108px;height:108px}
+.dial svg{transform:rotate(-90deg)}
+.dial .val{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+.dial .val b{font-family:var(--display);font-size:30px;line-height:1}
+.dial .val span{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.1em;margin-top:2px}
+.verdict-txt h3{font-size:20px;margin-bottom:4px}
+.verdict-txt p{margin:0;font-size:14px;color:var(--muted)}
+
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.scores{grid-template-columns:repeat(2,1fr)}}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px}
+.score .k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.score .n{font-family:var(--display);font-size:27px;line-height:1.1;margin:3px 0 7px}
+.score .n i{font-size:13px;color:var(--dim);font-style:normal;font-family:var(--mono)}
+.bar{height:4px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
+.block{margin-top:14px}
+.block h3{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:9px}
+.list{list-style:none;padding:0;margin:0}
+.list li{
+  background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--cyan);
+  border-radius:9px;padding:11px 13px;margin-bottom:8px;font-size:14px
+}
+.list li.hi{border-left-color:var(--magenta)}
+.list li.mid{border-left-color:var(--amber)}
+.list li b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.rewrite{background:#08090D;border:1px solid var(--line);border-radius:9px;padding:13px;white-space:pre-wrap;font-size:14px;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:11px;background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;color:var(--muted)}
+
+.slot{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px}
+.slot .big{font-family:var(--display);font-size:26px;color:var(--cyan);line-height:1}
+.slot .big small{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em;margin-top:3px}
+.slot p{margin:0;font-size:13px;color:var(--muted)}
+
+/* ---------- historial ---------- */
+.row{
+  display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:10px;margin-bottom:8px;cursor:pointer
+}
+.row img{width:46px;height:60px;object-fit:cover;border-radius:6px;flex:0 0 46px;background:#000}
+.row .meta{flex:1;min-width:0}
+.row .meta b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta span{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.06em}
+.row .num{font-family:var(--display);font-size:21px;text-align:right;line-height:1}
+.row .num small{display:block;font-family:var(--mono);font-size:9px;color:var(--dim);font-weight:400}
+
+.empty{text-align:center;padding:40px 16px;color:var(--dim)}
+.empty b{display:block;font-family:var(--display);font-size:17px;color:var(--muted);margin-bottom:6px}
+
+/* ---------- estado / carga ---------- */
+.status{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
+  background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:11px 16px;
+  font-family:var(--mono);font-size:12px;z-index:60;display:none;box-shadow:0 10px 34px rgba(0,0,0,.5);
+  max-width:calc(100vw - 32px)
+}
+.status.on{display:flex;gap:10px;align-items:center}
+.status.err{border-color:var(--magenta);color:#FFD3E4}
+.spin{width:13px;height:13px;border:2px solid var(--dim);border-top-color:var(--cyan);border-radius:50%;animation:sp .7s linear infinite;flex:0 0 13px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tt{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.split{display:flex;gap:8px;flex-wrap:wrap}
+.split>*{flex:1;min-width:130px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.warn{background:rgba(255,184,77,.08);border:1px solid rgba(255,184,77,.3);border-radius:9px;padding:11px 13px;font-size:13px;color:#FFD9A0}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="1" y="4" width="22" height="16" rx="2" stroke="#5BE1E6" stroke-width="1.6"/>
+      <path d="M1 8h22M1 16h22" stroke="#2A3040" stroke-width="1.2"/>
+      <path d="M9 4v16" stroke="#FF3D8B" stroke-width="1.6"/>
+    </svg>
+    <h1>CORTE</h1>
+    <div class="sub">v1.0</div>
+  </div>
+  <nav id="nav">
+    <button data-v="analizar" class="on">Analizar</button>
+    <button data-v="resultado">Resultado</button>
+    <button data-v="historial">Historial</button>
+    <button data-v="ajustes">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ ANALIZAR ============ -->
+<section class="view on" id="v-analizar">
+  <div class="card">
+    <h2>1 · Pieza</h2>
+    <div class="drop" id="drop">
+      <b>Sube el video o las imágenes</b>
+      <span>Reel, short, story o carrusel · MP4, MOV, JPG, PNG</span>
+    </div>
+    <input type="file" id="file" accept="video/*,image/*" multiple hidden>
+    <div class="strip-wrap" id="stripWrap" style="display:none">
+      <div class="strip-head"><b>Tira de análisis</b><i id="stripInfo"></i></div>
+      <div class="strip" id="strip"></div>
+      <div class="hook-tag" id="hookTag">■ marco rosado = ventana de gancho (0–3 s)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Contexto</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="nicho">Nicho</label>
+        <select id="nicho"></select>
+      </div>
+      <div class="field">
+        <label for="formato">Formato</label>
+        <select id="formato">
+          <option>Reel / Short vertical</option>
+          <option>Carrusel</option>
+          <option>Story</option>
+          <option>Video horizontal YouTube</option>
+          <option>Post estático</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="objetivo">Objetivo comercial</label>
+        <select id="objetivo">
+          <option value="alcance">Alcance / crecimiento</option>
+          <option value="leads">Leads a WhatsApp</option>
+          <option value="autoridad">Autoridad y confianza</option>
+          <option value="ventas">Venta directa / lanzamiento</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="destino">Destino</label>
+        <select id="destino">
+          <option>Instagram</option>
+          <option>TikTok</option>
+          <option>Facebook</option>
+          <option>YouTube</option>
+          <option>Meta Ads (pauta)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="guion">Guion hablado o texto en pantalla</label>
+      <textarea id="guion" placeholder="Pega aquí lo que se dice y lo que aparece escrito en el video. Sin esto el guion no se puede calificar bien."></textarea>
+    </div>
+    <div class="field">
+      <label for="caption">Caption</label>
+      <textarea id="caption" placeholder="El texto del post, tal como lo vas a publicar, con hashtags y CTA."></textarea>
+    </div>
+    <div class="field">
+      <label for="notas">Notas para el analista <span class="tt">(opcional)</span></label>
+      <input type="text" id="notas" placeholder="Ej: es la pieza 3 del calendario de agosto, va a pauta con 200k COP">
+    </div>
+    <button class="btn btn-primary btn-block" id="run">Analizar pieza</button>
+    <div class="hint" id="runHint"></div>
+  </div>
+</section>
+
+<!-- ============ RESULTADO ============ -->
+<section class="view" id="v-resultado">
+  <div id="resultado"></div>
+</section>
+
+<!-- ============ HISTORIAL ============ -->
+<section class="view" id="v-historial">
+  <div class="card">
+    <h2>Calibración</h2>
+    <div id="calib"></div>
+    <div class="hint">La calibración compara lo que CORTE predijo contra el rendimiento real que registras después de publicar. Los últimos casos con datos reales se envían como contexto en cada análisis nuevo, así el criterio se ajusta a tus cuentas.</div>
+  </div>
+  <div id="historial"></div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section class="view" id="v-ajustes">
+  <div class="card">
+    <h2>Llave de API</h2>
+    <div class="field">
+      <label for="key">Anthropic API key</label>
+      <input type="password" id="key" placeholder="sk-ant-..." autocomplete="off">
+      <div class="hint">Se guarda solo en este dispositivo (localStorage). Nunca viaja a GitHub ni a ningún servidor mío. Consíguela en console.anthropic.com → API keys.</div>
+    </div>
+    <div class="field">
+      <label for="modelo">Modelo</label>
+      <select id="modelo">
+        <option value="claude-sonnet-5">claude-sonnet-5 · equilibrado (recomendado)</option>
+        <option value="claude-opus-5">claude-opus-5 · criterio más fino, más caro</option>
+        <option value="claude-haiku-4-5-20251001">claude-haiku-4-5 · rápido y económico</option>
+      </select>
+    </div>
+    <div class="warn">Una llave en el navegador es visible para quien tenga acceso físico al dispositivo. Úsala con una key de gasto limitado y no compartas el equipo desbloqueado. Si quieres esconderla por completo, el README explica cómo poner un proxy en Cloudflare Workers.</div>
+  </div>
+
+  <div class="card">
+    <h2>Marca y criterio</h2>
+    <div class="field">
+      <label for="marca">Contexto de tus cuentas</label>
+      <textarea id="marca" placeholder="Ej: Dr. X, cirujano plástico en Cali. Tono sobrio, sin promesas de resultado. No se promociona el procedimiento Y. CTA siempre a WhatsApp con valoración previa."></textarea>
+      <div class="hint">Esto entra en cada análisis. Reglas de marca, restricciones legales, procedimientos que no se promocionan, tono.</div>
+    </div>
+    <div class="field">
+      <label for="nichos">Nichos del menú <span class="tt">(uno por línea)</span></label>
+      <textarea id="nichos"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ventanas de publicación</h2>
+    <div class="hint" style="margin-bottom:12px">Las horas por defecto son un punto de partida para Colombia (GMT-5). Reemplázalas con las horas activas reales de tus cuentas —las que ves en Instagram → Insights → Audiencia— y el horario sugerido dejará de ser una suposición.</div>
+    <div id="ventanas"></div>
+  </div>
+
+  <div class="card">
+    <h2>Datos</h2>
+    <div class="split">
+      <button class="btn btn-sm" id="export">Exportar historial</button>
+      <button class="btn btn-sm" id="import">Importar historial</button>
+      <button class="btn btn-sm btn-ghost" id="wipe">Borrar todo</button>
+    </div>
+    <div class="hint" id="storeInfo"></div>
+  </div>
+</section>
+
+</main>
+
+<div class="status" id="status"><div class="spin"></div><span id="statusTxt"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
